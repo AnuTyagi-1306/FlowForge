@@ -1,169 +1,239 @@
-# 🌊 FlowForge
+<div align="center">
 
-> Where workflows come alive — visualize, analyze, and optimize your DAGs with the power of interactive graph theory.
+# FlowForge
 
-![FlowForge](https://img.shields.io/badge/React-19.2.4-blue) ![Vite](https://img.shields.io/badge/Vite-8.0.8-purple) ![ReactFlow](https://img.shields.io/badge/ReactFlow-11.11.4-green) ![License](https://img.shields.io/badge/license-MIT-orange)
+### Where workflows come alive.
 
-## ✨ What is FlowForge?
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-flowforge1306.netlify.app-0ea5e9?style=for-the-badge&logo=netlify)](https://flowforge1306.netlify.app/)
+[![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8.0.8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev)
+[![ReactFlow](https://img.shields.io/badge/ReactFlow-11.11.4-ff0072?style=for-the-badge)](https://reactflow.dev)
+[![Groq](https://img.shields.io/badge/Groq-Llama%203.1-F55036?style=for-the-badge)](https://groq.com)
 
-FlowForge is a sophisticated workflow visualization and analysis tool that transforms complex Directed Acyclic Graphs (DAGs) into interactive, explorable experiences. Whether you're designing data pipelines, CI/CD workflows, or task scheduling systems, FlowForge gives you the power to see the big picture while diving deep into the details.
+**[Try it live →](https://flowforge1306.netlify.app/)**
 
-Think of it as your workflow laboratory — where you can experiment with different scenarios, analyze performance bottlenecks, and understand the intricate dance of dependencies that make modern systems work.
+</div>
 
-## 🚀 Key Features
+---
 
-### 🎨 Interactive DAG Editor
-- **Drag-and-drop node creation** — Build your workflow visually
-- **Real-time edge connections** — Define dependencies with intuitive drag gestures
-- **Dynamic node weights** — Assign execution times and watch the timeline adapt
-- **Cycle detection** — Get instant feedback if your workflow has circular dependencies
+## Overview
 
-### 📊 Advanced Analytics
-- **Critical Path Analysis** — Identify the longest path through your workflow (the bottleneck)
-- **Slack Time Calculation** — Discover which tasks have flexibility and which are time-critical
-- **Topological Sorting** — Automatically determine optimal execution order
-- **Performance Metrics** — Real-time statistics on execution time, parallelization efficiency, and resource utilization
+FlowForge is an interactive DAG workflow orchestration simulator built with React and ReactFlow. It lets you design, analyze, and simulate Directed Acyclic Graphs — data pipelines, CI/CD workflows, task schedulers — with real-time critical path analysis, Gantt timeline visualization, and AI-powered pipeline generation via Groq.
 
-### ⏱️ Timeline Visualization
-- **Gantt Chart** — See your workflow unfold over time
-- **Timeline Scrubber** — Play, pause, and scrub through execution simulation
-- **Resource Constraints** — Simulate limited resources and watch tasks queue up
-- **Execution Logging** — Detailed logs of every task's lifecycle
+---
 
-### 🔮 What-If Analysis
-- **Scenario Testing** — Modify node weights and see immediate impact on total execution time
-- **Resource Simulation** — Experiment with different parallel task limits
-- **Baseline Comparison** — Compare different configurations side-by-side
+## Screenshot
 
-### 🤖 AI-Powered Pipeline Generation
-- **Natural Language Input** — Describe your workflow in plain English
-- **Automatic DAG Generation** — Let AI create optimized workflow structures
-- **Smart Edge Creation** — Dependencies are inferred and connected automatically
+![FlowForge UI](screenshot.png)
 
-## 🛠️ Tech Stack
+---
 
-- **Frontend**: React 19.2.4 with Vite 8.0.8
-- **Visualization**: ReactFlow 11.11.4 for interactive graph rendering
-- **Styling**: TailwindCSS 4.2.2 for modern, responsive UI
-- **Charts**: Recharts 3.8.1 for beautiful data visualization
-- **Algorithms**: Custom implementations of graph algorithms (topological sort, critical path, etc.)
-- **Build**: Vite with HMR for lightning-fast development
+## Architecture
 
-## 📦 Installation
+```mermaid
+flowchart TD
+  subgraph CLIENT["Frontend — React 19 + Vite"]
+    direction LR
+    EDITOR["DAG Editor\nReactFlow canvas"]:::blue
+    INSPECTOR["Node Inspector\nweight · slack · status"]:::blue
+    TIMELINE["Execution Timeline\nGantt + scrubber"]:::blue
+    METRICS["Performance Metrics\nparallelization · utilization"]:::blue
+    LOG["Execution Log\nlive task lifecycle"]:::blue
+  end
+
+  subgraph ALGO["Graph Algorithms — graphAlgorithms.js"]
+    direction LR
+    TOPO["Kahn's Algorithm\ntopological sort"]:::purple
+    CP["Critical Path\ndynamic programming"]:::purple
+    SLACK["Slack Time\nES · LS · EF · LF"]:::purple
+    CYCLE["Cycle Detection\nDAG validation"]:::purple
+    SIM["Execution Simulator\nresource-constrained scheduling"]:::purple
+  end
+
+  subgraph AI["AI Pipeline Generation"]
+    GROQ["Groq API\nLlama 3.1 8B Instant"]:::coral
+  end
+
+  EDITOR -->|"nodes + edges"| ALGO
+  ALGO -->|"critical path · slack"| EDITOR
+  ALGO -->|"schedule"| TIMELINE
+  ALGO -->|"stats"| METRICS
+  GROQ -->|"JSON DAG structure"| EDITOR
+  EDITOR -->|"NL prompt"| GROQ
+
+  classDef blue   fill:#0e1e35,stroke:#1e4a7a,color:#60a5fa
+  classDef purple fill:#1e1535,stroke:#4a3d7a,color:#c4b5fd
+  classDef coral  fill:#2e1510,stroke:#7a3520,color:#fb923c
+```
+
+---
+
+## Features
+
+### DAG Editor
+- Drag-and-drop node creation with custom task names and execution weights
+- Real-time edge connections — draw dependencies with drag gestures
+- Cycle detection — instant validation feedback if the graph is no longer a DAG
+- Export and import workflows as JSON
+- Delete nodes and edges via keyboard (Delete / Backspace)
+
+### Graph Analysis
+- **Critical Path** — identifies the longest weighted path (the bottleneck), highlighted in the canvas
+- **Slack Time** — per-node flexibility window (ES, LS, EF, LF computed via dynamic programming)
+- **Topological Sort** — Kahn's algorithm determines optimal execution order
+- **DAG Validity** — live status badge confirms the graph is cycle-free before running
+
+### Execution Simulator
+- Animated step-by-step execution across the DAG
+- Resource-constrained scheduling — set max parallel tasks and watch the queue
+- Real-time execution log with timestamps per task lifecycle event
+- Timeline scrubber — play, pause, and seek through execution simulation
+
+### Execution Timeline (Gantt)
+- Recharts-powered Gantt chart — task start and end times rendered as horizontal bars
+- Live updates as the simulation progresses
+- Color-coded by task status (Completed, Running, Pending)
+
+### AI Pipeline Generation
+- Natural language input — describe a workflow in plain English
+- Groq (Llama 3.1 8B Instant) generates a valid JSON DAG with 4-9 nodes, weighted edges, and no cycles
+- Auto-injected into the canvas — customize from there
+- Temperature 0.7, max 2000 tokens, OpenAI-compatible endpoint
+
+### Performance Metrics
+- Total execution time
+- Parallelization efficiency
+- Resource utilization
+- Per-node weight and slack breakdown
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 19.2.4, Vite 8.0.8 |
+| Graph visualization | ReactFlow 11.11.4 |
+| Charts | Recharts 3.8.1 |
+| Styling | TailwindCSS 4.2.2 |
+| AI generation | Groq API — Llama 3.1 8B Instant (`llama-3.1-8b-instant`) |
+| Algorithms | Custom JS — Kahn's, critical path DP, slack time, cycle detection |
+| Deployment | Netlify |
+
+---
+
+## Graph Algorithms
+
+All implemented in `src/utils/graphAlgorithms.js`:
+
+| Algorithm | Purpose |
+|-----------|---------|
+| Kahn's Algorithm | Topological sort — determines valid execution order |
+| Critical Path (DP) | Finds the longest weighted path — the true bottleneck |
+| Slack Time | Computes ES, LS, EF, LF per node — identifies flexible tasks |
+| Cycle Detection | Validates DAG structure before any analysis runs |
+| Execution Simulator | Resource-constrained scheduling with configurable parallelism |
+
+A C++ reference implementation is also included in `dag_algorithms.cpp`.
+
+---
+
+## Running Locally
 
 ```bash
-# Clone the repository
+# Clone
 git clone https://github.com/AnuTyagi-1306/FlowForge.git
 cd FlowForge/flowforge
 
 # Install dependencies
 npm install
 
-# Start development server
+# Add your Groq API key
+echo "VITE_GROQ_API_KEY=your_key_here" > .env
+
+# Start dev server
 npm run dev
+# → http://localhost:5173
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to see FlowForge in action.
-
-## 🎯 Usage Guide
-
-### Creating Your First Workflow
-
-1. **Add Nodes**: Click the "Add Node" button to create tasks
-2. **Define Weights**: Set execution time (weight) for each node
-3. **Connect Edges**: Drag from one node to another to create dependencies
-4. **Run Analysis**: Click "Run" to execute the workflow and see results
-
-### Understanding the Analysis
-
-- **Critical Path**: Highlighted in red — this is your bottleneck
-- **Slack Time**: Nodes with slack can be delayed without affecting total time
-- **Timeline**: Watch tasks execute in real-time with the timeline scrubber
-
-### Resource Constraints
-
-Enable resource constraints to simulate real-world limitations:
-- Set maximum parallel tasks
-- Watch tasks queue when resources are full
-- See how this impacts total execution time
-
-### What-If Scenarios
-
-1. Click "What-If" in the sidebar
-2. Modify node weights or resource limits
-3. Compare with baseline to see impact
-
-### AI Pipeline Generation
-
-1. Click "Generate Pipeline" 
-2. Describe your workflow (e.g., "ETL data pipeline for customer analytics")
-3. Let AI create an optimized DAG structure
-4. Customize as needed
-
-## 🏗️ Build for Production
-
-```bash
-npm run build
-```
-
-The optimized production build will be in the `dist/` directory.
-
-## 🌐 Deployment
-
-FlowForge is deployed on Netlify: [https://flowforge-1306.netlify.app](https://flowforge-1306.netlify.app)
-
-To deploy your own version:
-
-```bash
-# Using Netlify CLI
-npx netlify deploy --prod --dir=dist
-```
-
-## 🧮 Graph Algorithms
-
-FlowForge implements several fundamental graph algorithms:
-
-- **Kahn's Algorithm**: Topological sorting for determining execution order
-- **Dynamic Programming**: Critical path calculation with weighted nodes
-- **Slack Time Analysis**: Identifying flexible vs. critical tasks
-- **Cycle Detection**: Ensuring valid DAG structure
-- **Execution Timeline**: Computing optimal task scheduling
-
-See `src/utils/graphAlgorithms.js` for implementation details, or `dag_algorithms.cpp` for a C++ reference implementation.
-
-## 🎨 Customization
-
-### Environment Variables
-
-Create a `.env` file for AI pipeline generation:
-
-```env
-VITE_GROQ_API_KEY=your_api_key_here
-```
-
-### Styling
-
-FlowForge uses TailwindCSS — customize the theme in `tailwind.config.js`.
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to:
-- Report bugs
-- Suggest new features
-- Submit pull requests
-- Improve documentation
-
-## 📝 License
-
-This project is open source and available under the MIT License.
-
-## 🙏 Acknowledgments
-
-- Built with [React](https://react.dev/)
-- Graph visualization powered by [ReactFlow](https://reactflow.dev/)
-- Charts by [Recharts](https://recharts.org/)
-- Styled with [TailwindCSS](https://tailwindcss.com/)
+### Getting a Groq API Key
+1. Go to [console.groq.com](https://console.groq.com)
+2. Sign up and create an API key
+3. Paste it into `.env` as `VITE_GROQ_API_KEY`
 
 ---
 
-**Ready to forge your workflows?** Start exploring and see your pipelines come alive! 🚀
+## Usage
+
+**Build a workflow manually**
+1. Click "Add Node" to create tasks
+2. Set execution weight per node via the Node Inspector slider
+3. Drag between nodes to connect dependencies
+4. Click "Run" to simulate — critical path highlights in the canvas
+
+**Generate with AI**
+1. Click "AI Generate"
+2. Describe your workflow — e.g. "ETL pipeline for customer analytics"
+3. Groq generates a valid DAG and injects it into the canvas
+4. Customize weights and connections as needed
+
+**Analyze**
+- Check the Gantt chart for task scheduling
+- Use the timeline scrubber to step through execution
+- Review slack time per node in the Node Inspector
+- Set resource constraints to simulate limited parallelism
+
+---
+
+## Deployment
+
+Live at [flowforge1306.netlify.app](https://flowforge1306.netlify.app/)
+
+To deploy your own:
+```bash
+npm run build
+npx netlify deploy --prod --dir=dist
+```
+
+---
+
+## Project Structure
+
+```
+FlowForge/
+├── flowforge/
+│   ├── src/
+│   │   ├── components/          # React UI components
+│   │   ├── utils/
+│   │   │   └── graphAlgorithms.js   # All graph algorithm implementations
+│   │   └── App.jsx              # Root component
+│   ├── dag_algorithms.cpp       # C++ reference implementation
+│   ├── .env                     # VITE_GROQ_API_KEY (not committed)
+│   └── vite.config.js
+└── README.md
+```
+
+---
+
+## Roadmap
+
+| Feature | Status |
+|---------|--------|
+| DAG editor + critical path | Done |
+| Gantt timeline + scrubber | Done |
+| AI pipeline generation (Groq) | Done |
+| Resource-constrained simulation | Done |
+| What-if scenario comparison | Planned |
+| Collaborative editing | Planned |
+| Export as image / PDF | Planned |
+| Backend persistence | Planned |
+
+---
+
+<div align="center">
+
+Visualize, analyze, and optimize your workflows
+
+[flowforge1306.netlify.app](https://flowforge1306.netlify.app) · [github.com/AnuTyagi-1306](https://github.com/AnuTyagi-1306)
+
+</div>
